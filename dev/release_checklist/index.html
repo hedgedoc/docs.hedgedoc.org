@@ -1961,6 +1961,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Version
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#account-system" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2193,7 +2204,6 @@
 <h2 id="preparations">Preparations:<a class="headerlink" href="#preparations" title="Permanent link">&para;</a></h2>
 <ul>
 <li>[ ] Create release PR(s)<ul>
-<li>[ ] In the main repo (actually only create a local branch to include all the fixes, additions and so on and only push and create a PR after testing)</li>
 <li>[ ] Release PR in <a href="https://github.com/hedgedoc/container">https://github.com/hedgedoc/container</a><ul>
 <li>[ ] Update version in <code>.github/workflows/release.yml</code></li>
 <li>[ ] Update version in <code>docker-compose.yml</code></li>
@@ -2202,6 +2212,7 @@
 <li>[ ] Release PR in <a href="https://github.com/hedgedoc/social-media">https://github.com/hedgedoc/social-media</a></li>
 </ul>
 </li>
+<li>[ ] Create a local <code>release/1.X.Y</code> branch from current <code>master</code> and merge/change the following things in it</li>
 <li>[ ] Security fixes (make sure all available undisclosed security fixes are merged)</li>
 <li>[ ] Bump the version<ul>
 <li>[ ] docs/content/dev/openapi.yml<ul>
@@ -2259,16 +2270,17 @@
 </ul>
 <h2 id="final-testing">Final Testing:<a class="headerlink" href="#final-testing" title="Permanent link">&para;</a></h2>
 <ul>
-<li>[ ] Create release tar ball
+<li>[ ] Push the <code>release/1.X.Y</code> branch to GitHub</li>
+<li>[ ] Create pre-release tar ball for that branch</li>
+</ul>
 <div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>/tmp/hedgedoc<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/tmp/hedgedoc
-git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>master<span class="w"> </span>https://github.com/hedgedoc/hedgedoc.git<span class="w"> </span>.
+git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>release/1.X.Y<span class="w"> </span>https://github.com/hedgedoc/hedgedoc.git<span class="w"> </span>.
 yarn<span class="w"> </span>install
 yarn<span class="w"> </span>build:ot
 yarn<span class="w"> </span>build
 <span class="nb">cd</span><span class="w"> </span>..
-tar<span class="w"> </span>cvzf<span class="w"> </span>hedgedoc-x.y.z.tar.gz<span class="w"> </span>--sort<span class="o">=</span>name<span class="w"> </span>--exclude<span class="w"> </span>hedgedoc/node_modules<span class="w"> </span>--exclude<span class="w"> </span>hedgedoc/.git<span class="w"> </span>--exclude<span class="w"> </span>hedgedoc/.github<span class="w"> </span>--exclude<span class="w"> </span>hedgedoc/.yarn/cache<span class="w"> </span>hedgedoc
-</code></pre></div></li>
-</ul>
+tar<span class="w"> </span>cvzf<span class="w"> </span>hedgedoc-1.X.Y-test.tar.gz<span class="w"> </span>--sort<span class="o">=</span>name<span class="w"> </span>--exclude<span class="w"> </span>hedgedoc/node_modules<span class="w"> </span>--exclude<span class="w"> </span>hedgedoc/.git<span class="w"> </span>--exclude<span class="w"> </span>hedgedoc/.github<span class="w"> </span>--exclude<span class="w"> </span>hedgedoc/.yarn/cache<span class="w"> </span>hedgedoc
+</code></pre></div>
 <p>Use this tar ball to test the following things:</p>
 <h3 id="binscripts">bin/scripts<a class="headerlink" href="#binscripts" title="Permanent link">&para;</a></h3>
 <ul>
@@ -2304,10 +2316,23 @@ tar<span class="w"> </span>cvzf<span class="w"> </span>hedgedoc-x.y.z.tar.gz<spa
 </ul>
 </li>
 </ul>
+<h3 id="version">Version<a class="headerlink" href="#version" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] Release notes include the right entries (<a href="http://localhost:3000/s/release-notes">http://localhost:3000/s/release-notes</a>)</li>
+<li>[ ] Source code link in intro footer points to right commit</li>
+</ul>
 <h3 id="account-system">Account system<a class="headerlink" href="#account-system" title="Permanent link">&para;</a></h3>
 <ul>
-<li>[ ] User registration works</li>
-<li>[ ] User login works</li>
+<li>[ ] User registration works<ul>
+<li>[ ] Registering a user with a test email address works</li>
+<li>[ ] Registering a second user with another email address works as well</li>
+<li>[ ] Registering a user with an already existing email address fails (uniqueness check)</li>
+</ul>
+</li>
+<li>[ ] User login works<ul>
+<li>[ ] Setting a <code>sessionSecret</code> keeps the session alive even after restarting the app</li>
+</ul>
+</li>
 <li>[ ] User data export works</li>
 <li>[ ] User self-deletion works (notes are deleted as well)</li>
 <li>[ ] Rate-limiting for basic user/password (<code>watch -n 1 curl -sSD - -o /dev/null -X POST --data email=test@example.com%40password=123456 http://localhost:3000/login</code>)</li>
@@ -2520,8 +2545,18 @@ The server is then accessable via <a href="http://localhost:3000">http://localho
 </code></pre></div>
 <h2 id="release">Release:<a class="headerlink" href="#release" title="Permanent link">&para;</a></h2>
 <ul>
-<li>[ ] Merge Release PR in main repo</li>
-<li>[ ] Tag commit with <code>git tag 1.x.y</code> and push it</li>
+<li>[ ] Open PR for merging <code>release/1.X.Y</code> into <code>master</code> and merge it after CI passes</li>
+<li>[ ] Pull <code>master</code>, tag the last commit with <code>git tag 1.x.y</code> and push it</li>
+<li>[ ] Create fresh release tar ball from <code>master</code>
+<div class="highlight"><pre><span></span><code>rm<span class="w"> </span>-rf<span class="w"> </span>/tmp/hedgedoc
+mkdir<span class="w"> </span>/tmp/hedgedoc<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/tmp/hedgedoc
+git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>master<span class="w"> </span>https://github.com/hedgedoc/hedgedoc.git<span class="w"> </span>.
+yarn<span class="w"> </span>install
+yarn<span class="w"> </span>build:ot
+yarn<span class="w"> </span>build
+<span class="nb">cd</span><span class="w"> </span>..
+tar<span class="w"> </span>cvzf<span class="w"> </span>hedgedoc-1.X.Y.tar.gz<span class="w"> </span>--sort<span class="o">=</span>name<span class="w"> </span>--exclude<span class="w"> </span>hedgedoc/node_modules<span class="w"> </span>--exclude<span class="w"> </span>hedgedoc/.git<span class="w"> </span>--exclude<span class="w"> </span>hedgedoc/.github<span class="w"> </span>--exclude<span class="w"> </span>hedgedoc/.yarn/cache<span class="w"> </span>hedgedoc
+</code></pre></div></li>
 <li>[ ] Create release in GitHub and upload tar ball to GitHub</li>
 <li>[ ] Update placeholders in Security Advisories (if they exist)</li>
 <li>[ ] Publish Security Advisories (if they exist)</li>
